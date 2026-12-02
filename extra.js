@@ -26,10 +26,10 @@ dialog .row button[data-p]{min-height:34px}
 .w{position:relative}
 .ayah-tool{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;width:24px;height:24px;min-height:24px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--accent);font:14px/22px system-ui,sans-serif;cursor:pointer;z-index:4;opacity:.72}.ayah-tool:hover,.ayah-tool:focus{opacity:1}.ayah-tool.booked{background:var(--accent);color:var(--paper)}
 main{padding-top:34px;padding-bottom:34px}
-.hd,.ft{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;direction:ltr;color:var(--ink);font:calc(var(--fs,40px)*.78)/1.3 Khatt,serif;white-space:nowrap}
-.hd{bottom:100%;padding:0 4px 2px}
-.hd b{font-weight:700;font-size:1.35em}
-.ft{top:100%;justify-content:center;padding-top:2px}
+.hd,.ft{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;direction:rtl;color:var(--ink);font:calc(var(--fs,40px)*.72)/1.25 Khatt,serif;white-space:nowrap}
+.hd{bottom:100%;padding:0 6px 4px}
+.hd b{font-weight:700;font-size:1.25em;color:var(--accent);padding:0 .45em;border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;background:var(--paper)}
+.ft{top:100%;justify-content:center;padding-top:4px;color:var(--accent)}
 .sur b{font:calc(var(--fs,40px)*.78)/1.3 Khatt,serif}
 .page{min-height:calc(var(--fs,40px)*27.2 + 30px)}
 
@@ -55,15 +55,15 @@ dialog{max-height:88vh;overflow:auto}
 `));
 
 /* ---------- colours and page direction ---------- */
-const PRE={Light:['#e8eeeb','#ffffff','#14231f','#0e5a4a'],Sepia:['#e9dcc3','#f6ecd6','#3b2f1e','#7a4a1c'],Dark:['#0d1513','#15201d','#e6efe9','#5fc3a6'],Black:['#000000','#000000','#e8e8e8','#5fc3a6']};
+const PRE={'Taj Cream':['#e9e1cf','#fcf7ea','#181511','#185a43'],Light:['#e8eeeb','#ffffff','#14231f','#0e5a4a'],Sepia:['#e9dcc3','#f6ecd6','#3b2f1e','#7a4a1c'],Dark:['#0d1513','#15201d','#e6efe9','#5fc3a6'],Black:['#000000','#000000','#e8e8e8','#5fc3a6']};
 const cur=()=>{const g=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();return{bg:g('bg'),paper:g('paper'),ink:g('ink'),accent:g('accent')}};
 function theme(){
   const r=document.documentElement.style,T=H.S.theme,ltr=H.S.dir=='ltr';
   ['bg','paper','ink','accent'].forEach(k=>T?r.setProperty('--'+k,T[k]):r.removeProperty('--'+k));
   [['--mask',18],['--tint',12]].forEach(([p,n])=>T?r.setProperty(p,'color-mix(in srgb,'+T.ink+' '+n+'%,transparent)'):r.removeProperty(p));
   document.documentElement.dataset.dir=ltr?'ltr':'ar';
-  document.documentElement.dataset.rule=H.S.rule===false?'off':'on';
-  $('#rl').checked=H.S.rule!==false;$('#po').value=OFF();
+  document.documentElement.dataset.rule=H.S.rule===true?'on':'off';
+  $('#rl').checked=H.S.rule===true;$('#po').value=OFF();
   $('#nx').textContent=ltr?'Next page \u25B6':'\u25C0 Next page';
   $('#pv').textContent=ltr?'\u25C0 Previous page':'Previous page \u25B6';
   const c=cur();$('#cb').value=c.bg;$('#cp').value=c.paper;$('#ct').value=c.ink;$('#dr').value=ltr?'ltr':'ar';
@@ -71,7 +71,7 @@ function theme(){
 const dlg=$('#dlg');
 dlg.insertBefore(E('div',`<h2>Meanings</h2><p>Tap a word to see these.</p><div class="row"><label><input type="checkbox" id="lwu"> Word: Urdu</label><label><input type="checkbox" id="lwe"> Word: English</label><label><input type="checkbox" id="ltu"> Translation: Urdu</label><label><input type="checkbox" id="lte"> Translation: English</label></div>`),dlg.children[0]);
 dlg.insertBefore(E('div','<h2>Page</h2><div class="row"><label><input type="checkbox" id="lrl"> Show lines between the text lines</label></div>'),dlg.children[0]);
-$('#lrl').checked=H.S.rule!==false;$('#lrl').onchange=()=>{H.S.rule=$('#lrl').checked;H.save();theme()};
+$('#lrl').checked=H.S.rule===true;$('#lrl').onchange=()=>{H.S.rule=$('#lrl').checked;H.save();theme()};
 ['wu','we','tu','te'].forEach(id=>{const c=$('#l'+id);c.checked=(H.S.lg||{})[id]!=0;c.onchange=()=>{H.S.lg=Object.assign({wu:1,we:1,tu:1,te:1},H.S.lg||{});H.S.lg[id]=c.checked?1:0;H.save()}});
 dlg.insertBefore(E('div',`<h2>Display</h2>
 <div class="row"><label>Theme <select id="th"><option value="">Auto (device)</option>${Object.keys(PRE).map(k=>`<option>${k}</option>`).join('')}</select></label></div>

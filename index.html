@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <style>
 @font-face{font-family:Khatt;src:url(fonts/DigitalKhattIndoPak.otf);font-display:block}
-:root{--bg:#e8eeeb;--paper:#fff;--ink:#14231f;--muted:#566860;--accent:#0e5a4a;--tint:rgba(14,90,74,.1);--mask:rgba(14,90,74,.17);--line:#c9d6d1}
+:root{--bg:#e9e1cf;--paper:#fcf7ea;--ink:#181511;--muted:#685d4c;--accent:#185a43;--tint:rgba(24,90,67,.09);--mask:rgba(24,90,67,.16);--line:#d5cab4}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1513;--paper:#15201d;--ink:#e6efe9;--muted:#93a79f;--accent:#5fc3a6;--tint:rgba(95,195,166,.14);--mask:rgba(95,195,166,.24);--line:#2a3a35}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -28,16 +28,17 @@ label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.85re
 main{padding:12px 10px 8px;display:flex;justify-content:center;gap:30px;align-items:flex-start}
 .page[hidden]{display:none}
 #load{color:var(--muted);padding:40px 10px;text-align:center;max-width:32em}
-.page{padding:10px 28px;background:var(--paper);border:3px double var(--accent);border-radius:4px;display:flex;flex-direction:column}
+.page{padding:12px 26px;background:var(--paper);border:4px double var(--accent);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px color-mix(in srgb,var(--accent) 55%,transparent),0 6px 24px rgba(0,0,0,.08);border-radius:3px;display:flex;flex-direction:column}
 .page.short{justify-content:center}
-.page.done{border-style:solid}
-/* IndoPak Mushaf lines: right-anchor normal lines (RTL), and only distribute extra space when the resulting word gaps remain modest. */
-.line{position:relative;display:flex;justify-content:flex-start;align-items:center;gap:.22em;direction:rtl;white-space:nowrap;font-size:var(--fs,40px);height:calc(var(--fs,40px)*1.7)}
-.line.c{justify-content:center;gap:.22em}
+.page.done{border-color:#15523c}
+/* Taj Company 16-line IndoPak Mushaf: full-width edge-to-edge justified lines so no empty space remains on the left. */
+.line{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.16em;direction:rtl;white-space:nowrap;font-size:var(--fs,40px);height:calc(var(--fs,40px)*1.7);width:100%}
+.line.c{justify-content:center;gap:.25em}
+.line.bsm{justify-content:center;gap:.25em}
 .w{flex:none;font-family:Khatt,serif;line-height:1.7;cursor:default}
 .w.hid:not(.r){color:transparent;background:var(--mask);border-radius:.18em;cursor:pointer}
-.sur{direction:ltr;justify-content:center;gap:.8em;font-size:calc(var(--fs,40px)*.5);background:var(--tint);border:1px solid var(--accent);border-radius:6px;color:var(--accent)}
-.sur b{font-weight:650}
+.sur{direction:ltr;justify-content:space-between;padding:0 .7em;gap:.8em;font-size:calc(var(--fs,40px)*.52);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--paper)),color-mix(in srgb,var(--accent) 5%,var(--paper)),color-mix(in srgb,var(--accent) 12%,var(--paper)));border-top:2px double var(--accent);border-bottom:2px double var(--accent);border-left:4px double var(--accent);border-right:4px double var(--accent);border-radius:2px;color:var(--accent);margin:2px 0}
+.sur b{font-weight:700}
 footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 footer button{min-width:110px}
 #mid{text-align:center;line-height:1.2}
@@ -105,7 +106,7 @@ function draw(el,pn){
       b.textContent=window.AR?'سورة '+AR[l[2]-1]:D.surahs[l[2]-1];s.textContent=D.surahs[l[2]-1]+' · '+l[2];
       d.append(b,s);
     }else{
-      d.className='line'+(l[1]?' c':'')+(l[0]==2?' bsm':'');
+      const isSingleEnd=l[0]==0&&!l[1]&&l[2].trim().split(' ').length<=2;d.className='line'+(l[1]||isSingleEnd?' c':'')+(l[0]==2?' bsm':'');
       let [vs,va]=(l[3]||'0:0').split(':').map(Number);
       (l[0]==2?D.basmallah:l[2]).split(' ').forEach(w=>{
         const s=document.createElement('span');s.className='w';s.textContent=w;
@@ -148,13 +149,10 @@ function fit(){
   const fs=Math.max(10,Math.min(40*aw/max,ah/(16*LH),60));
   P.forEach(p=>{
     p.style.setProperty('--fs',fs+'px');p.style.width=Math.ceil(max*fs/40)+G+'px';
-    p.querySelectorAll('.line:not(.sur):not(.c)').forEach(d=>{
+    p.querySelectorAll('.line:not(.sur):not(.c):not(.bsm)').forEach(d=>{
       const ws=d.querySelectorAll('.w');
-      if(ws.length<2){d.style.justifyContent='flex-start';return}
-      let natural=0;ws.forEach(w=>natural+=w.offsetWidth);natural+=(ws.length-1)*fs*.22;
-      const extra=Math.max(0,d.clientWidth-natural)/(ws.length-1);
-      /* Mild justification only: never create the huge rivers of whitespace seen in the previous build. */
-      d.style.justifyContent=extra<=fs*.42?'space-between':'flex-start';
+      if(ws.length<2){d.style.justifyContent='center';return}
+      d.style.justifyContent='space-between';
     });
   });
 }
